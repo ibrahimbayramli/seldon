@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+	<nav class="lang" th:fragment="switcher" th:aria-label="#{seldon.lang.label}">
+		<a th:href="@{{path}/locale(path=${basePath}, lang='en')}"
+			th:classappend="${#locale.language == 'en'} ? 'is-current'"
+			lang="en">EN</a>
+		<span aria-hidden="true">|</span>
+		<a th:href="@{{path}/locale(path=${basePath}, lang='tr')}"
+			th:classappend="${#locale.language == 'tr'} ? 'is-current'"
+			lang="tr">TR</a>
+	</nav>
+</body>
+</html>

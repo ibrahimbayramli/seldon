@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${groupTitle}">Group</title>
+	<link rel="stylesheet" th:href="@{{path}/assets/seldon.css(path=${basePath})}">
+</head>
+<body th:attr="data-base=${basePath}, data-page='groups', data-status=${status}, data-kind=${kind}">
+	<div id="seldon-copy" hidden
+		th:attr="data-success=#{seldon.outcome.success},
+			data-failed=#{seldon.outcome.failed},
+			data-running=#{seldon.outcome.running},
+			data-none=#{seldon.outcome.none},
+			data-paused=#{seldon.status.paused},
+			data-triggered=#{seldon.status.triggered},
+			data-kicker=#{seldon.live.kicker},
+			data-started=#{seldon.trigger.started},
+			data-done=#{seldon.trigger.done},
+			data-action-run=#{seldon.action.run},
+			data-action-running=#{seldon.action.running}"></div>
+
+	<header class="masthead">
+		<h1 class="wordmark">
+			<a th:href="${basePath}">Seldon</a>
+			<small th:text="${groupTitle}">Failed</small>
+		</h1>
+		<div class="mast-right">
+			<nav class="tabs">
+				<a th:href="${basePath}" th:text="#{seldon.nav.jobs}">Jobs</a>
+				<a th:href="@{{path}/overview(path=${basePath})}" th:text="#{seldon.nav.overview}">Overview</a>
+			</nav>
+			<p class="count" th:text="#{seldon.jobs.count(${jobCount})}">0 Job</p>
+			<div th:replace="~{seldon/lang :: switcher}"></div>
+		</div>
+	</header>
+
+	<p class="page-back">
+		<a class="back-btn" th:href="@{{path}/overview(path=${basePath})}" th:text="#{seldon.dash.back}">Back to overview</a>
+	</p>
+
+	<aside class="live-banner" id="seldon-live" th:hidden="${stats == null or stats.running == 0}" aria-live="polite">
+		<span class="live-dot" aria-hidden="true"></span>
+		<div>
+			<p class="live-kicker" th:text="#{seldon.live.kicker}">In progress</p>
+			<p class="live-jobs" id="seldon-live-jobs">
+				<th:block th:each="running, iter : ${stats.runningJobs}">
+					<a th:href="@{{path}/jobs/{id}(path=${basePath}, id=${running.id})}" th:text="${running.name}">job</a>
+					<span th:unless="${iter.last}">, </span>
+				</th:block>
+			</p>
+		</div>
+	</aside>
+
+	<p class="banner notice" id="seldon-notice" th:text="${notice}" th:hidden="${notice == null}">Triggered.</p>
+	<p class="banner alert" id="seldon-alert" th:text="${alert}" th:hidden="${alert == null}">Failed.</p>
+
+	<p class="empty" th:if="${jobs.empty}" th:text="#{seldon.dash.emptyFilter}">No jobs in this group.</p>
+
+	<div class="table-wrap" th:if="${!jobs.empty}">
+	<table id="jobs-table">
+		<thead>
+			<tr>
+				<th th:text="#{seldon.col.job}">Job</th>
+				<th th:text="#{seldon.col.kind}">Type</th>
+				<th th:text="#{seldon.col.schedule}">Schedule</th>
+				<th th:text="#{seldon.col.lastRun}">Last run</th>
+				<th th:text="#{seldon.col.duration}">Duration</th>
+				<th th:text="#{seldon.col.nextRun}">Next</th>
+				<th th:text="#{seldon.col.result}">Result</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="job : ${jobs}"
+				th:classappend="${job.running} ? 'is-running' : (${job.failed} ? 'is-failed' : (${job.paused} ? 'is-paused'))"
+				th:attr="data-search=${job.searchText()}, data-job-id=${job.id}, data-job-name=${job.name}">
+				<td class="job-name">
+					<a th:href="@{{path}/jobs/{id}(path=${basePath}, id=${job.id})}" th:text="${job.name}">cleanup</a>
+					<span class="live-flag" th:if="${job.running}" th:text="#{seldon.status.running}">running</span>
+					<span class="paused-flag" th:if="${job.paused}" th:text="#{seldon.status.paused}">paused</span>
+				</td>
+				<td th:text="#{${'seldon.kind.' + job.kindKey()}}">Spring</td>
+				<td class="mono" th:text="${job.schedule}">0 0 * * * *</td>
+				<td class="mono last-run">
+					<span class="stamp" th:text="${job.lastRunDisplay() != null} ? ${job.lastRunDisplay()} : #{seldon.lastRun.none}">—</span>
+				</td>
+				<td class="mono duration-cell" th:text="${job.durationDisplay() != null} ? ${job.durationDisplay()} : #{seldon.lastRun.none}">—</td>
+				<td class="mono next-run" th:text="${job.nextRunDisplay() != null} ? ${job.nextRunDisplay()} : #{seldon.nextRun.none}">—</td>
+				<td class="result">
+					<span th:class="'outcome outcome-' + ${job.outcomeKey()}"
+						th:text="#{${'seldon.outcome.' + job.outcomeKey()}}">—</span>
+				</td>
+				<td class="action">
+					<form class="js-job-action" th:if="${job.pausable and !job.paused}" method="post"
+						th:action="@{{path}/jobs/{id}/pause(path=${basePath}, id=${job.id})}"
+						th:attr="data-job-id=${job.id}, data-job-name=${job.name}, data-action='pause'">
+						<input type="hidden" name="from" value="groups">
+						<input type="hidden" name="status" th:value="${status}">
+						<input type="hidden" name="kind" th:value="${kind}">
+						<input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+						<button type="submit" class="run pause" th:title="#{seldon.action.pause.hint}"
+							th:text="#{seldon.action.pause}">Pause</button>
+					</form>
+					<form class="js-job-action" th:if="${job.pausable and job.paused}" method="post"
+						th:action="@{{path}/jobs/{id}/resume(path=${basePath}, id=${job.id})}"
+						th:attr="data-job-id=${job.id}, data-job-name=${job.name}, data-action='resume'">
+						<input type="hidden" name="from" value="groups">
+						<input type="hidden" name="status" th:value="${status}">
+						<input type="hidden" name="kind" th:value="${kind}">
+						<input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+						<button type="submit" class="run pause" th:title="#{seldon.action.resume.hint}"
+							th:text="#{seldon.action.resume}">Resume</button>
+					</form>
+					<form class="js-job-action" th:if="${job.triggerable}" method="post"
+						th:action="@{{path}/jobs/{id}/run(path=${basePath}, id=${job.id})}"
+						th:attr="data-job-id=${job.id}, data-job-name=${job.name}, data-action='run'">
+						<input type="hidden" name="from" value="groups">
+						<input type="hidden" name="status" th:value="${status}">
+						<input type="hidden" name="kind" th:value="${kind}">
+						<input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+						<button type="submit" class="run run-now" th:disabled="${job.running}"
+							th:title="#{seldon.action.run.hint}"
+							th:text="${job.running} ? #{seldon.action.running} : #{seldon.action.run}">Run now</button>
+					</form>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	</div>
+	<script th:src="@{{path}/assets/seldon.js(path=${basePath})}"></script>
+</body>
+</html>

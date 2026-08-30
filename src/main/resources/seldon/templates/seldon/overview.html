@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="#{seldon.dash.title}">Overview</title>
+	<link rel="stylesheet" th:href="@{{path}/assets/seldon.css(path=${basePath})}">
+</head>
+<body th:attr="data-base=${basePath}, data-page='overview'">
+	<div id="seldon-copy" hidden
+		th:attr="data-success=#{seldon.outcome.success},
+			data-failed=#{seldon.outcome.failed},
+			data-running=#{seldon.outcome.running},
+			data-none=#{seldon.outcome.none},
+			data-paused=#{seldon.status.paused},
+			data-triggered=#{seldon.status.triggered},
+			data-kicker=#{seldon.live.kicker},
+			data-started=#{seldon.trigger.started},
+			data-done=#{seldon.trigger.done},
+			data-origin-ui=#{seldon.origin.ui},
+			data-origin-auto=#{seldon.origin.auto}"></div>
+
+	<header class="masthead">
+		<h1 class="wordmark">
+			<a th:href="${basePath}">Seldon</a>
+			<small th:text="#{seldon.dash.title}">Overview</small>
+		</h1>
+		<div class="mast-right">
+			<nav class="tabs">
+				<a th:href="${basePath}" th:text="#{seldon.nav.jobs}">Jobs</a>
+				<a class="is-current" th:text="#{seldon.nav.overview}">Overview</a>
+			</nav>
+			<p class="count" th:text="#{seldon.jobs.count(${stats.total})}">0 Job</p>
+			<div th:replace="~{seldon/lang :: switcher}"></div>
+		</div>
+	</header>
+
+	<aside class="live-banner" id="seldon-live" th:hidden="${stats == null or stats.running == 0}" aria-live="polite">
+		<span class="live-dot" aria-hidden="true"></span>
+		<div>
+			<p class="live-kicker" th:text="#{seldon.live.kicker}">In progress</p>
+			<p class="live-jobs" id="seldon-live-jobs">
+				<th:block th:each="running, iter : ${stats.runningJobs}">
+					<a th:href="@{{path}/jobs/{id}(path=${basePath}, id=${running.id})}" th:text="${running.name}">job</a>
+					<span th:unless="${iter.last}">, </span>
+				</th:block>
+			</p>
+		</div>
+	</aside>
+
+	<section class="dash" id="seldon-dash" th:if="${stats != null and stats.total > 0}">
+		<div class="ratio" id="seldon-ratio" role="img" th:attr="aria-label=#{seldon.dash.outcomes}">
+			<span id="ratio-ok" class="ok" th:style="|flex-grow:${stats.succeeded}|"></span>
+			<span id="ratio-fail" class="fail" th:style="|flex-grow:${stats.failed}|"></span>
+			<span id="ratio-run" class="run" th:style="|flex-grow:${stats.running}|"></span>
+			<span id="ratio-never" class="never" th:style="|flex-grow:${stats.never}|"></span>
+		</div>
+		<div class="kpis">
+			<a class="kpi" th:href="${basePath}">
+				<strong id="kpi-total" th:text="${stats.total}">0</strong>
+				<span th:text="#{seldon.dash.jobs}">Job</span>
+			</a>
+			<a class="kpi" th:href="@{{path}/groups(path=${basePath}, status='success')}">
+				<strong id="kpi-ok" th:text="${stats.succeeded}">0</strong>
+				<span th:text="#{seldon.dash.succeeded}">Succeeded</span>
+			</a>
+			<a class="kpi" th:href="@{{path}/groups(path=${basePath}, status='failed')}">
+				<strong id="kpi-fail" th:text="${stats.failed}">0</strong>
+				<span th:text="#{seldon.dash.failed}">Failed</span>
+			</a>
+			<a class="kpi kpi-running" th:href="@{{path}/groups(path=${basePath}, status='running')}"
+				th:classappend="${stats.running > 0} ? 'is-hot'">
+				<strong id="kpi-run" th:text="${stats.running}">0</strong>
+				<span th:text="#{seldon.dash.running}">Running</span>
+			</a>
+		</div>
+
+		<div class="charts">
+			<figure class="chart">
+				<figcaption th:text="#{seldon.dash.outcomes}">Last run</figcaption>
+				<table class="legend">
+					<tbody>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, status='success')}">
+									<i class="swatch ok"></i> <span th:text="#{seldon.dash.succeeded}">Succeeded</span>
+								</a>
+							</td>
+							<td class="num" id="count-ok" th:text="${stats.succeeded}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="ok" id="meter-ok" th:style="|width:${stats.succeededPercent()}%|"></span></span></td>
+						</tr>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, status='failed')}">
+									<i class="swatch fail"></i> <span th:text="#{seldon.dash.failed}">Failed</span>
+								</a>
+							</td>
+							<td class="num" id="count-fail" th:text="${stats.failed}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="fail" id="meter-fail" th:style="|width:${stats.failedPercent()}%|"></span></span></td>
+						</tr>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, status='running')}">
+									<i class="swatch run"></i> <span th:text="#{seldon.dash.running}">Running</span>
+								</a>
+							</td>
+							<td class="num" id="count-run" th:text="${stats.running}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="run" id="meter-run" th:style="|width:${stats.runningPercent()}%|"></span></span></td>
+						</tr>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, status='never')}">
+									<i class="swatch never"></i> <span th:text="#{seldon.dash.never}">Never run</span>
+								</a>
+							</td>
+							<td class="num" id="count-never" th:text="${stats.never}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="never" id="meter-never" th:style="|width:${stats.neverPercent()}%|"></span></span></td>
+						</tr>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, status='paused')}">
+									<i class="swatch paused"></i> <span th:text="#{seldon.dash.paused}">Paused</span>
+								</a>
+							</td>
+							<td class="num" id="count-paused" th:text="${stats.paused}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="never" id="meter-paused" th:style="|width:${stats.pausedPercent()}%|"></span></span></td>
+						</tr>
+					</tbody>
+				</table>
+			</figure>
+
+			<figure class="chart">
+				<figcaption th:text="#{seldon.dash.kinds}">Type</figcaption>
+				<table class="legend">
+					<tbody>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, kind='scheduled')}">
+									<span th:text="#{seldon.kind.scheduled}">Spring</span>
+								</a>
+							</td>
+							<td class="num" id="count-scheduled" th:text="${stats.scheduled}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="kind" id="meter-scheduled" th:style="|width:${stats.scheduledPercent()}%|"></span></span></td>
+						</tr>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, kind='quartz')}">
+									<span th:text="#{seldon.kind.quartz}">Quartz</span>
+								</a>
+							</td>
+							<td class="num" id="count-quartz" th:text="${stats.quartz}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="kind" id="meter-quartz" th:style="|width:${stats.quartzPercent()}%|"></span></span></td>
+						</tr>
+						<tr>
+							<td>
+								<a class="drill" th:href="@{{path}/groups(path=${basePath}, kind='batch')}">
+									<span th:text="#{seldon.kind.batch}">Batch</span>
+								</a>
+							</td>
+							<td class="num" id="count-batch" th:text="${stats.batch}">0</td>
+							<td class="bar-cell"><span class="meter"><span class="kind" id="meter-batch" th:style="|width:${stats.batchPercent()}%|"></span></span></td>
+						</tr>
+					</tbody>
+				</table>
+			</figure>
+		</div>
+	</section>
+
+	<form class="filters" id="history-filter" th:hidden="${!stats.hasHistory()}">
+		<label class="sr-only" for="history-q" th:text="#{seldon.filter.q}">Filter jobs</label>
+		<input id="history-q" type="search" th:placeholder="#{seldon.filter.q}" autocomplete="off">
+		<label class="sr-only" for="history-status" th:text="#{seldon.dash.outcomes}">Last run</label>
+		<select id="history-status">
+			<option value="" th:text="#{seldon.filter.all}">All</option>
+			<option value="success" th:text="#{seldon.dash.succeeded}">Succeeded</option>
+			<option value="failed" th:text="#{seldon.dash.failed}">Failed</option>
+		</select>
+		<label class="sr-only" for="history-kind" th:text="#{seldon.dash.kinds}">Type</label>
+		<select id="history-kind">
+			<option value="" th:text="#{seldon.filter.all}">All</option>
+			<option value="scheduled" th:text="#{seldon.kind.scheduled}">Spring</option>
+			<option value="quartz" th:text="#{seldon.kind.quartz}">Quartz</option>
+			<option value="batch" th:text="#{seldon.kind.batch}">Batch</option>
+		</select>
+		<label class="sr-only" for="history-origin" th:text="#{seldon.col.origin}">Source</label>
+		<select id="history-origin">
+			<option value="" th:text="#{seldon.filter.all}">All</option>
+			<option value="auto" th:text="#{seldon.origin.auto}">Scheduled</option>
+			<option value="ui" th:text="#{seldon.origin.ui}">UI</option>
+		</select>
+	</form>
+	<p class="chart-empty" id="history-empty" th:hidden="${stats.hasHistory()}" th:text="#{seldon.history.empty}">No runs recorded yet.</p>
+	<p class="chart-empty" id="history-filter-empty" hidden th:text="#{seldon.filter.none}">No jobs match these filters.</p>
+	<table class="history-chart" id="history-chart" th:hidden="${!stats.hasHistory()}">
+		<thead>
+			<tr>
+				<th th:text="#{seldon.col.job}">Job</th>
+				<th th:text="#{seldon.col.origin}">Source</th>
+				<th class="num" th:text="#{seldon.col.ok}">Ok</th>
+				<th class="num" th:text="#{seldon.col.fail}">Failed</th>
+				<th class="num" th:text="#{seldon.col.runs}">Runs</th>
+			</tr>
+		</thead>
+		<tbody id="history-bars">
+			<tr th:each="bar : ${stats.history}"
+				th:attr="data-name=${bar.name}, data-kind=${bar.kindKey()}, data-origin=${bar.originKey()}, data-ok=${bar.succeeded}, data-fail=${bar.failed}">
+				<td class="job-cell">
+					<a th:href="@{{path}/jobs/{id}(path=${basePath}, id=${bar.id})}" th:text="${bar.name}">job</a>
+					<span class="stack">
+						<span class="ok" th:style="|width:${bar.succeededWidth(stats.historyScale())}%|"></span>
+						<span class="fail" th:style="|width:${bar.failedWidth(stats.historyScale())}%|"></span>
+					</span>
+				</td>
+				<td class="origin" th:text="#{${'seldon.origin.' + bar.originKey()}}">Scheduled</td>
+				<td class="num" th:text="${bar.succeeded}">0</td>
+				<td class="num" th:text="${bar.failed}">0</td>
+				<td class="num" th:text="${bar.runs()}">0</td>
+			</tr>
+		</tbody>
+	</table>
+	<script th:src="@{{path}/assets/seldon.js(path=${basePath})}"></script>
+</body>
+</html>
