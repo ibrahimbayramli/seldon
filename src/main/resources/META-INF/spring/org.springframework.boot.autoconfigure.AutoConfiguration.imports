@@ -1,0 +1,3 @@
+io.github.ibrahimbayramli.seldon.autoconfigure.SeldonAutoConfiguration
+io.github.ibrahimbayramli.seldon.autoconfigure.SeldonQuartzAutoConfiguration
+io.github.ibrahimbayramli.seldon.autoconfigure.SeldonBatchAutoConfiguration

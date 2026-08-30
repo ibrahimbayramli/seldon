@@ -1,0 +1,38 @@
+{
+  "groups": [
+    {
+      "name": "seldon",
+      "type": "io.github.ibrahimbayramli.seldon.SeldonProperties",
+      "sourceType": "io.github.ibrahimbayramli.seldon.SeldonProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "seldon.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether the Seldon job panel is registered.",
+      "sourceType": "io.github.ibrahimbayramli.seldon.SeldonProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "seldon.path",
+      "type": "java.lang.String",
+      "description": "Servlet path of the job panel, without a trailing slash.",
+      "sourceType": "io.github.ibrahimbayramli.seldon.SeldonProperties",
+      "defaultValue": "/seldon"
+    },
+    {
+      "name": "seldon.history-size",
+      "type": "java.lang.Integer",
+      "description": "How many completed runs to keep per job in process memory.",
+      "sourceType": "io.github.ibrahimbayramli.seldon.SeldonProperties",
+      "defaultValue": 50
+    },
+    {
+      "name": "seldon.application-name",
+      "type": "java.lang.String",
+      "description": "Host application name shown next to Seldon. Defaults to spring.application.name.",
+      "sourceType": "io.github.ibrahimbayramli.seldon.SeldonProperties"
+    }
+  ]
+}
