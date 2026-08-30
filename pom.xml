@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>io.github.ibrahimbayramli</groupId>
 	<artifactId>seldon</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.1</version>
 	<name>Seldon</name>
 	<description>A job panel for Spring applications. Lists scheduled, Quartz, and Spring Batch jobs, shows last run and history, and lets you search, pause, resume, and trigger them from a Thymeleaf UI or JSON API.</description>
 	<url>https://github.com/ibrahimbayramli/seldon</url>

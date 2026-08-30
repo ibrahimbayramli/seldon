@@ -30,13 +30,13 @@ Quartz ve Batch zorunlu değildir. Classpath’te ve Spring bağlamında varsa S
 
 ## Entegrasyon
 
-Maven Central’a yayınlanmadan önce kütüphaneyi yerel olarak kurun, ardından host `pom.xml` dosyasına ekleyin.
+Host `pom.xml` dosyasına ekleyin.
 
 ```xml
 <dependency>
 	<groupId>io.github.ibrahimbayramli</groupId>
 	<artifactId>seldon</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.1</version>
 </dependency>
 ```
 
