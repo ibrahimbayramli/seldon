@@ -6,6 +6,8 @@
 
 **English** | [Türkçe](README.tr.md)
 
+> This is the **Spring Boot 3** branch. For Spring Boot 4, see [`main`](https://github.com/ibrahimbayramli/seldon/tree/main) and use `0.2.0`.
+
 A job panel for Spring Boot applications. Seldon discovers the `@Scheduled`, Quartz and Spring Batch jobs in your application and shows their last run, next run and history on one screen. From the panel, or through a JSON API, you can pause a schedule, resume it, or **run a job now**.
 
 Seldon is not a standalone server. You add it to your application as a dependency, Spring Boot auto-configuration starts it, and it serves a self-contained Thymeleaf UI at `/seldon` on the **same port** as your app. No extra service, no database, no configuration required.
@@ -16,7 +18,7 @@ Seldon is not a standalone server. You add it to your application as a dependenc
 
 - Automatic discovery of Spring `@Scheduled`, Quartz and Spring Batch jobs
 - Last run, duration, next run and outcome (succeeded / failed / running)
-- In-memory history per job; `JobRepository` records for Batch jobs
+- In-memory history per job; `JobExplorer` records for Batch jobs
 - **Pause / Resume** a schedule, and **Run now** without touching the schedule
 - Overview page, lists grouped by status or kind, job detail page
 - English and Turkish UI (`EN | TR`)
@@ -30,7 +32,7 @@ Seldon is not a standalone server. You add it to your application as a dependenc
 |---|---|
 | Java | 17+ |
 | Spring Boot | 3.5.x or 4.x (see the table below) |
-| Host | Servlet web application (`spring-boot-starter-webmvc`) |
+| Host | Servlet web application (`spring-boot-starter-web`) |
 
 Pick the Seldon version that matches your Spring Boot version:
 
@@ -44,7 +46,7 @@ Quartz and Batch are optional. If they are on the classpath and in the Spring co
 
 ## Getting started
 
-Add the dependency to your application. On Spring Boot 3, use `0.1.0` instead.
+Add the dependency to your application.
 
 Maven:
 
@@ -52,19 +54,19 @@ Maven:
 <dependency>
 	<groupId>io.github.ibrahimbayramli</groupId>
 	<artifactId>seldon</artifactId>
-	<version>0.2.0</version>
+	<version>0.1.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("io.github.ibrahimbayramli:seldon:0.2.0")
+implementation("io.github.ibrahimbayramli:seldon:0.1.0")
 ```
 
 You do not need `@ComponentScan` or an extra `@Configuration`. Seldon is registered through `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and starts by itself in a servlet web application.
 
-For Quartz jobs to show up, the host needs `spring-boot-starter-quartz` (or equivalent) and a `Scheduler` bean. For Batch jobs it needs `spring-boot-starter-batch` and at least one `org.springframework.batch.core.job.Job` bean.
+For Quartz jobs to show up, the host needs `spring-boot-starter-quartz` (or equivalent) and a `Scheduler` bean. For Batch jobs it needs `spring-boot-starter-batch` and at least one `org.springframework.batch.core.Job` bean.
 
 Start the application, then open:
 
@@ -92,7 +94,7 @@ seldon:
 |---|---|---|
 | `seldon.enabled` | `true` | When `false`, the auto-configuration is not loaded at all. |
 | `seldon.path` | `/seldon` | The UI, static files and `/api` live under this path. |
-| `seldon.history-size` | `50` | Length of the in-memory history. Also limits how many `JobRepository` records are read for Batch. |
+| `seldon.history-size` | `50` | Length of the in-memory history. Also limits how many `JobExplorer` records are read for Batch. |
 | `seldon.application-name` | — | Label in the header. Defaults to `spring.application.name`. |
 
 Seldon does not replace the host's `LocaleResolver` bean. Language selection applies only under `/seldon`, through the `seldon-lang` cookie. Without the cookie, `Accept-Language` is used.
@@ -187,10 +189,10 @@ A `SeldonQuartzJobListener` is added to the scheduler to record runs. **Run now*
 Loads only when the `Job` class is on the classpath and at least one Batch `Job` bean exists.
 
 - All `Job` beans are listed. Batch has no schedule of its own, so that column stays empty. If you trigger a Batch job from `@Scheduled` or Quartz, that trigger also appears as a separate row.
-- Last run and history are read from instance/execution records in the `JobRepository`, when there is one.
+- Last run and history are read from instance/execution records in the `JobExplorer`, when there is one.
 - Runs started from the UI are marked with the `seldon.run` job parameter; the overview table shows their source as **UI** or **Automatic**.
 
-**Run now** starts a new execution with `JobOperator`. **Pause** does not stop a Batch scheduler; it is Seldon's own `PauseRegistry` flag. If the Batch job is also run by `@Scheduled`, pause that row separately.
+**Run now** starts a new execution with `JobLauncher`. **Pause** does not stop a Batch scheduler; it is Seldon's own `PauseRegistry` flag. If the Batch job is also run by `@Scheduled`, pause that row separately.
 
 ### Merging the catalog
 

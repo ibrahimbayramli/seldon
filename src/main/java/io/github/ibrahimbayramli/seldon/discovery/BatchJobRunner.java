@@ -3,11 +3,11 @@ package io.github.ibrahimbayramli.seldon.discovery;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.job.parameters.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.ObjectProvider;
 
 import io.github.ibrahimbayramli.seldon.job.ExecutionTracker;
@@ -17,20 +17,20 @@ import io.github.ibrahimbayramli.seldon.job.JobRunner;
 import io.github.ibrahimbayramli.seldon.job.NoSuchJobException;
 
 /**
- * Launches a Spring Batch job through the host {@link JobOperator}.
+ * Launches a Spring Batch job through the host {@link JobLauncher}.
  */
 public class BatchJobRunner implements JobRunner {
 
 	private final ObjectProvider<Job> jobs;
-	private final ObjectProvider<JobOperator> operators;
+	private final ObjectProvider<JobLauncher> launchers;
 	private final ExecutionTracker tracker;
 
 	public BatchJobRunner(
 			ObjectProvider<Job> jobs,
-			ObjectProvider<JobOperator> operators,
+			ObjectProvider<JobLauncher> launchers,
 			ExecutionTracker tracker) {
 		this.jobs = jobs;
-		this.operators = operators;
+		this.launchers = launchers;
 		this.tracker = tracker;
 	}
 
@@ -42,16 +42,16 @@ public class BatchJobRunner implements JobRunner {
 	@Override
 	public void run(String jobId) throws Exception {
 		Job job = find(jobId);
-		JobOperator operator = this.operators.getIfAvailable();
-		if (operator == null) {
-			throw new IllegalStateException("No JobOperator is available");
+		JobLauncher launcher = this.launchers.getIfAvailable();
+		if (launcher == null) {
+			throw new IllegalStateException("No JobLauncher is available");
 		}
 		JobParameters parameters = new JobParametersBuilder()
 				.addString("seldon.run", UUID.randomUUID().toString())
 				.toJobParameters();
 		this.tracker.startedFromUi(jobId);
 		try {
-			JobExecution execution = operator.start(job, parameters);
+			JobExecution execution = launcher.run(job, parameters);
 			if (execution.getStatus() != null && execution.getStatus().isUnsuccessful()) {
 				Throwable failure = firstFailure(execution);
 				this.tracker.failed(jobId, failure);

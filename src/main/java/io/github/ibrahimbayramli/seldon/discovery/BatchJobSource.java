@@ -8,10 +8,10 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.job.JobExecution;
-import org.springframework.batch.core.job.JobInstance;
-import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.beans.factory.ObjectProvider;
 
 import io.github.ibrahimbayramli.seldon.SeldonProperties;
@@ -32,19 +32,19 @@ import io.github.ibrahimbayramli.seldon.job.Throwables;
 public class BatchJobSource implements JobSource, JobHistorySource {
 
 	private final ObjectProvider<Job> jobs;
-	private final ObjectProvider<JobRepository> repositories;
+	private final ObjectProvider<JobExplorer> explorers;
 	private final ExecutionTracker tracker;
 	private final PauseRegistry pauses;
 	private final int historySize;
 
 	public BatchJobSource(
 			ObjectProvider<Job> jobs,
-			ObjectProvider<JobRepository> repositories,
+			ObjectProvider<JobExplorer> explorers,
 			ExecutionTracker tracker,
 			PauseRegistry pauses,
 			SeldonProperties properties) {
 		this.jobs = jobs;
-		this.repositories = repositories;
+		this.explorers = explorers;
 		this.tracker = tracker;
 		this.pauses = pauses;
 		this.historySize = properties.getHistorySize();
@@ -64,14 +64,14 @@ public class BatchJobSource implements JobSource, JobHistorySource {
 
 	@Override
 	public List<ExecutionTracker.Snapshot> history(String jobId) {
-		JobRepository repository = this.repositories.getIfAvailable();
-		if (repository == null) {
+		JobExplorer explorer = this.explorers.getIfAvailable();
+		if (explorer == null) {
 			return this.tracker.history(jobId);
 		}
 		List<ExecutionTracker.Snapshot> records = new ArrayList<>();
 		String name = JobIds.batchName(jobId);
-		for (JobInstance instance : repository.getJobInstances(name, 0, this.historySize)) {
-			records.addAll(repository.getJobExecutions(instance).stream().map(BatchJobSource::toSnapshot).toList());
+		for (JobInstance instance : explorer.getJobInstances(name, 0, this.historySize)) {
+			records.addAll(explorer.getJobExecutions(instance).stream().map(BatchJobSource::toSnapshot).toList());
 		}
 		records.sort(Comparator.comparing(ExecutionTracker.Snapshot::timestamp,
 				Comparator.nullsLast(Comparator.reverseOrder())));

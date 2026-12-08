@@ -19,7 +19,7 @@ import io.github.ibrahimbayramli.seldon.job.ExecutionTracker;
  */
 @AutoConfiguration(
 		after = SeldonAutoConfiguration.class,
-		afterName = "org.springframework.boot.quartz.autoconfigure.QuartzAutoConfiguration")
+		afterName = "org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration")
 @ConditionalOnClass(Scheduler.class)
 @ConditionalOnBean({ Scheduler.class, ExecutionTracker.class })
 @ConditionalOnBooleanProperty(prefix = "seldon", name = "enabled", matchIfMissing = true)

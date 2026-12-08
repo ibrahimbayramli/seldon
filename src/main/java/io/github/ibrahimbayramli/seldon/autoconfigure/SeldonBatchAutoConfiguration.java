@@ -1,8 +1,8 @@
 package io.github.ibrahimbayramli.seldon.autoconfigure;
 
-import org.springframework.batch.core.job.Job;
-import org.springframework.batch.core.launch.JobOperator;
-import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -22,7 +22,7 @@ import io.github.ibrahimbayramli.seldon.job.PauseRegistry;
  */
 @AutoConfiguration(
 		after = SeldonAutoConfiguration.class,
-		afterName = "org.springframework.boot.batch.autoconfigure.BatchAutoConfiguration")
+		afterName = "org.springframework.boot.autoconfigure.batch.BatchAutoConfiguration")
 @ConditionalOnClass(Job.class)
 @ConditionalOnBean({ Job.class, ExecutionTracker.class })
 @ConditionalOnBooleanProperty(prefix = "seldon", name = "enabled", matchIfMissing = true)
@@ -31,19 +31,19 @@ public class SeldonBatchAutoConfiguration {
 	@Bean
 	public BatchJobSource seldonBatchJobSource(
 			ObjectProvider<Job> jobs,
-			ObjectProvider<JobRepository> repositories,
+			ObjectProvider<JobExplorer> explorers,
 			ExecutionTracker tracker,
 			PauseRegistry pauses,
 			SeldonProperties properties) {
-		return new BatchJobSource(jobs, repositories, tracker, pauses, properties);
+		return new BatchJobSource(jobs, explorers, tracker, pauses, properties);
 	}
 
 	@Bean
 	public BatchJobRunner seldonBatchJobRunner(
 			ObjectProvider<Job> jobs,
-			ObjectProvider<JobOperator> operators,
+			ObjectProvider<JobLauncher> launchers,
 			ExecutionTracker tracker) {
-		return new BatchJobRunner(jobs, operators, tracker);
+		return new BatchJobRunner(jobs, launchers, tracker);
 	}
 
 	@Bean

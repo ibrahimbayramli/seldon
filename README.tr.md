@@ -6,6 +6,8 @@
 
 [English](README.md) | **Türkçe**
 
+> Bu, **Spring Boot 3** dalıdır. Spring Boot 4 için [`main`](https://github.com/ibrahimbayramli/seldon/tree/main) dalına bakın ve `0.2.0` sürümünü kullanın.
+
 Spring Boot uygulamaları için Job paneli. Host uygulamadaki `@Scheduled`, Quartz ve Spring Batch Job’larını otomatik tarar; son çalışma, sonraki çalışma ve geçmişi tek ekranda gösterir. Panelden zamanlamayı duraklatabilir, bir kez **şimdi çalıştır**abilir veya JSON API ile aynı işlemleri yapabilirsiniz.
 
 Seldon kendi başına çalışan bir uygulama değildir. Host projeye bağımlılık olarak eklenir, Spring Boot auto-configuration ile ayağa kalkar ve varsayılan olarak `/seldon` adresinde izole bir Thymeleaf arayüzü sunar.
@@ -16,7 +18,7 @@ Seldon kendi başına çalışan bir uygulama değildir. Host projeye bağımlı
 
 - Spring `@Scheduled`, Quartz ve Spring Batch Job’larını otomatik keşif
 - Son çalışma, geçen süre, sonraki çalışma ve sonuç (başarılı / hata / çalışıyor)
-- Job bazında bellek içi geçmiş; Batch için `JobRepository` kayıtları
+- Job bazında bellek içi geçmiş; Batch için `JobExplorer` kayıtları
 - Zamanlamayı **Duraklat / Sürdür** ve zamanlamayı değiştirmeden **Şimdi çalıştır**
 - Özet sayfası, duruma veya türe göre grup listesi, Job detayı
 - İngilizce ve Türkçe arayüz (`EN | TR`)
@@ -30,7 +32,7 @@ Seldon kendi başına çalışan bir uygulama değildir. Host projeye bağımlı
 |---|---|
 | Java | 17+ |
 | Spring Boot | 3.5.x veya 4.x (aşağıdaki tabloya bakın) |
-| Host | Servlet web uygulaması (`spring-boot-starter-webmvc`) |
+| Host | Servlet web uygulaması (`spring-boot-starter-web`) |
 
 Spring Boot sürümünüze uyan Seldon sürümünü seçin:
 
@@ -44,19 +46,19 @@ Quartz ve Batch zorunlu değildir. Classpath’te ve Spring bağlamında varsa S
 
 ## Entegrasyon
 
-Host `pom.xml` dosyasına ekleyin. Spring Boot 3 kullanıyorsanız `0.1.0` sürümünü kullanın.
+Host `pom.xml` dosyasına ekleyin.
 
 ```xml
 <dependency>
 	<groupId>io.github.ibrahimbayramli</groupId>
 	<artifactId>seldon</artifactId>
-	<version>0.2.0</version>
+	<version>0.1.0</version>
 </dependency>
 ```
 
 Host uygulamada `@ComponentScan` veya ek bir `@Configuration` yazmanız gerekmez. `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` kaydı sayesinde panel, servlet web uygulamasında kendiliğinden kaydolur.
 
-Quartz Job’larının görünmesi için hostta `spring-boot-starter-quartz` (veya eşdeğeri) ve bir `Scheduler` bean’i olmalıdır. Batch Job’ları için `spring-boot-starter-batch` ve en az bir `org.springframework.batch.core.job.Job` bean’i gerekir.
+Quartz Job’larının görünmesi için hostta `spring-boot-starter-quartz` (veya eşdeğeri) ve bir `Scheduler` bean’i olmalıdır. Batch Job’ları için `spring-boot-starter-batch` ve en az bir `org.springframework.batch.core.Job` bean’i gerekir.
 
 Uygulamayı çalıştırdıktan sonra:
 
@@ -84,7 +86,7 @@ seldon:
 |---|---|---|
 | `seldon.enabled` | `true` | `false` iken auto-configuration hiç yüklenmez. |
 | `seldon.path` | `/seldon` | UI, statik dosyalar ve `/api` bu yolun altındadır. |
-| `seldon.history-size` | `50` | Process belleğindeki geçmiş uzunluğu. Batch’te `JobRepository` okuması da bu sayı ile sınırlanır. |
+| `seldon.history-size` | `50` | Process belleğindeki geçmiş uzunluğu. Batch’te `JobExplorer` okuması da bu sayı ile sınırlanır. |
 | `seldon.application-name` | — | Masthead’deki etiket. Verilmezse `spring.application.name`. |
 
 Seldon, host uygulamanın `LocaleResolver` bean’ini değiştirmez. Dil seçimi yalnızca `/seldon` altında, `seldon-lang` çerezi ile geçerlidir. Çerez yoksa `Accept-Language` kullanılır.
@@ -159,10 +161,10 @@ Yalnızca classpath’te `org.quartz.Scheduler` ve bağlamda bir `Scheduler` bea
 Yalnızca `Job` sınıfı classpath’teyse ve en az bir Batch `Job` bean’i varsa yüklenir.
 
 - Tüm `Job` bean’leri listelenir; zamanlama Batch’te yoktur (satırda boş kalır). Batch Job’ı bir `@Scheduled` veya Quartz ile tetikliyorsanız o tetik ayrı bir satır olarak da görünür.
-- Son çalışma ve geçmiş, varsa `JobRepository` üzerinden instance/execution kayıtlarından okunur.
+- Son çalışma ve geçmiş, varsa `JobExplorer` üzerinden instance/execution kayıtlarından okunur.
 - UI’dan tetiklenen koşular `seldon.run` Job parametresi ile işaretlenir; özet tablosunda kaynak **UI** veya **Otomatik** olarak ayrılır.
 
-**Şimdi çalıştır** `JobOperator` ile yeni bir execution başlatır. **Duraklat**, Batch scheduler’ını durdurmaz; Seldon’un kendi `PauseRegistry` bayrağıdır. Batch Job’ı ayrıca `@Scheduled` ile de çalışıyorsa o satırı ayrıca duraklatmanız gerekir.
+**Şimdi çalıştır** `JobLauncher` ile yeni bir execution başlatır. **Duraklat**, Batch scheduler’ını durdurmaz; Seldon’un kendi `PauseRegistry` bayrağıdır. Batch Job’ı ayrıca `@Scheduled` ile de çalışıyorsa o satırı ayrıca duraklatmanız gerekir.
 
 ### Katalog birleştirmesi
 
