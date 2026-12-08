@@ -1,36 +1,44 @@
 # Seldon
 
-Spring Boot uygulamaları için Job paneli. Host uygulamadaki `@Scheduled`, Quartz ve Spring Batch Job’larını otomatik tarar; son çalışma, sonraki çalışma ve geçmişi tek ekranda gösterir. Panelden zamanlamayı duraklatabilir, bir kez **şimdi çalıştır**abilir veya JSON API ile aynı işlemleri yapabilirsiniz.
+[![CI](https://github.com/ibrahimbayramli/seldon/actions/workflows/ci.yml/badge.svg)](https://github.com/ibrahimbayramli/seldon/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.ibrahimbayramli/seldon)](https://central.sonatype.com/artifact/io.github.ibrahimbayramli/seldon)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-Seldon kendi başına çalışan bir uygulama değildir. Host projeye bağımlılık olarak eklenir, Spring Boot auto-configuration ile ayağa kalkar ve varsayılan olarak `/seldon` adresinde izole bir Thymeleaf arayüzü sunar.
+**English** | [Türkçe](README.tr.md)
 
-![Job listesi](docs/screenshots/jobs.png)
+A job panel for Spring Boot applications. Seldon discovers the `@Scheduled`, Quartz and Spring Batch jobs in your application and shows their last run, next run and history on one screen. From the panel, or through a JSON API, you can pause a schedule, resume it, or **run a job now**.
 
-## Ne sunar
+Seldon is not a standalone server. You add it to your application as a dependency, Spring Boot auto-configuration starts it, and it serves a self-contained Thymeleaf UI at `/seldon` on the **same port** as your app. No extra service, no database, no configuration required.
 
-- Spring `@Scheduled`, Quartz ve Spring Batch Job’larını otomatik keşif
-- Son çalışma, geçen süre, sonraki çalışma ve sonuç (başarılı / hata / çalışıyor)
-- Job bazında bellek içi geçmiş; Batch için `JobRepository` kayıtları
-- Zamanlamayı **Duraklat / Sürdür** ve zamanlamayı değiştirmeden **Şimdi çalıştır**
-- Özet sayfası, duruma veya türe göre grup listesi, Job detayı
-- İngilizce ve Türkçe arayüz (`EN | TR`)
-- Aynı işlemler için JSON API
+![Job list](docs/screenshots/jobs.png)
 
-![Özet](docs/screenshots/overview.png)
+## Features
 
-## Gereksinimler
+- Automatic discovery of Spring `@Scheduled`, Quartz and Spring Batch jobs
+- Last run, duration, next run and outcome (succeeded / failed / running)
+- In-memory history per job; `JobRepository` records for Batch jobs
+- **Pause / Resume** a schedule, and **Run now** without touching the schedule
+- Overview page, lists grouped by status or kind, job detail page
+- English and Turkish UI (`EN | TR`)
+- JSON API for the same operations
+
+![Overview](docs/screenshots/overview.png)
+
+## Requirements
 
 | | |
 |---|---|
 | Java | 21+ |
-| Spring Boot | 4.x (geliştirme 4.1.1 ile) |
-| Host | Servlet web uygulaması (`spring-boot-starter-webmvc`) |
+| Spring Boot | 4.x (developed against 4.1.1) |
+| Host | Servlet web application (`spring-boot-starter-webmvc`) |
 
-Quartz ve Batch zorunlu değildir. Classpath’te ve Spring bağlamında varsa Seldon onları da tarar; yoksa sadece Spring scheduled Job’lar görünür.
+Quartz and Batch are optional. If they are on the classpath and in the Spring context, Seldon picks them up as well; otherwise only Spring scheduled jobs are shown.
 
-## Entegrasyon
+## Getting started
 
-Host `pom.xml` dosyasına ekleyin.
+Add the dependency to your application.
+
+Maven:
 
 ```xml
 <dependency>
@@ -40,53 +48,79 @@ Host `pom.xml` dosyasına ekleyin.
 </dependency>
 ```
 
-Host uygulamada `@ComponentScan` veya ek bir `@Configuration` yazmanız gerekmez. `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` kaydı sayesinde panel, servlet web uygulamasında kendiliğinden kaydolur.
+Gradle:
 
-Quartz Job’larının görünmesi için hostta `spring-boot-starter-quartz` (veya eşdeğeri) ve bir `Scheduler` bean’i olmalıdır. Batch Job’ları için `spring-boot-starter-batch` ve en az bir `org.springframework.batch.core.job.Job` bean’i gerekir.
+```kotlin
+implementation("io.github.ibrahimbayramli:seldon:0.0.1")
+```
 
-Uygulamayı çalıştırdıktan sonra:
+You do not need `@ComponentScan` or an extra `@Configuration`. Seldon is registered through `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and starts by itself in a servlet web application.
 
-- Arayüz: `http://localhost:8080/seldon`
+For Quartz jobs to show up, the host needs `spring-boot-starter-quartz` (or equivalent) and a `Scheduler` bean. For Batch jobs it needs `spring-boot-starter-batch` and at least one `org.springframework.batch.core.job.Job` bean.
+
+Start the application, then open:
+
+- UI: `http://localhost:8080/seldon`
 - JSON: `http://localhost:8080/seldon/api/jobs`
 
-## `application.yml` özellikleri
+## Configuration
 
-Tüm anahtarlar `seldon` öneki altındadır. Hiçbiri zorunlu değildir.
+All keys live under the `seldon` prefix. None of them is required.
 
 ```yaml
 seldon:
-  # Paneli kapatmak için false. Varsayılan true.
+  # Set to false to turn the panel off. Default: true.
   enabled: true
-  # Arayüz ve API’nin servlet yolu. Sonda / olmamalı.
+  # Servlet path of the UI and API. No trailing slash.
   path: /seldon
-  # Job başına bellekte tutulacak tamamlanmış çalışma sayısı (1–500). Varsayılan 50.
+  # Completed runs kept in memory per job (1–500). Default: 50.
   history-size: 50
-  # Üst başlıkta görünen uygulama adı.
-  # Boşsa spring.application.name kullanılır (demo-app → Demo App).
+  # Application name shown in the header.
+  # Falls back to spring.application.name (demo-app → Demo App).
   application-name: Demo App
 ```
 
-| Özellik | Varsayılan | Anlamı |
+| Property | Default | Meaning |
 |---|---|---|
-| `seldon.enabled` | `true` | `false` iken auto-configuration hiç yüklenmez. |
-| `seldon.path` | `/seldon` | UI, statik dosyalar ve `/api` bu yolun altındadır. |
-| `seldon.history-size` | `50` | Process belleğindeki geçmiş uzunluğu. Batch’te `JobRepository` okuması da bu sayı ile sınırlanır. |
-| `seldon.application-name` | — | Masthead’deki etiket. Verilmezse `spring.application.name`. |
+| `seldon.enabled` | `true` | When `false`, the auto-configuration is not loaded at all. |
+| `seldon.path` | `/seldon` | The UI, static files and `/api` live under this path. |
+| `seldon.history-size` | `50` | Length of the in-memory history. Also limits how many `JobRepository` records are read for Batch. |
+| `seldon.application-name` | — | Label in the header. Defaults to `spring.application.name`. |
 
-Seldon, host uygulamanın `LocaleResolver` bean’ini değiştirmez. Dil seçimi yalnızca `/seldon` altında, `seldon-lang` çerezi ile geçerlidir. Çerez yoksa `Accept-Language` kullanılır.
+Seldon does not replace the host's `LocaleResolver` bean. Language selection applies only under `/seldon`, through the `seldon-lang` cookie. Without the cookie, `Accept-Language` is used.
 
-## Mimari
+## Security
 
-Seldon üç katmana ayrılır: keşif, katalog, sunum.
+Seldon does no authentication of its own. The panel and the JSON API can **trigger and pause jobs**, so in production you must protect `/seldon/**` or turn the panel off.
+
+Example with Spring Security:
+
+```java
+@Bean
+@Order(1)
+SecurityFilterChain seldonSecurity(HttpSecurity http) throws Exception {
+	http.securityMatcher("/seldon/**")
+		.authorizeHttpRequests(auth -> auth.anyRequest().hasRole("ADMIN"))
+		.httpBasic(Customizer.withDefaults());
+	return http.build();
+}
+```
+
+- The Thymeleaf forms and `seldon.js` send the Spring Security CSRF token automatically when it is present. If you call the JSON API from a script, send the CSRF token too.
+- If you only want the panel in some environments, set `seldon.enabled: false` in your production profile.
+
+## Architecture
+
+Seldon has three layers: discovery, catalog and presentation.
 
 ```
-Host uygulama
+Host application
  ├── @Scheduled / TaskScheduler
- ├── Quartz Scheduler          (opsiyonel)
- └── Spring Batch Job bean’leri (opsiyonel)
+ ├── Quartz Scheduler           (optional)
+ └── Spring Batch Job beans     (optional)
         │
         ▼
- JobSource implementasyonları
+ JobSource implementations
         │
         ▼
  JobCatalog  →  JobTriggerService / JobControlService / JobHistoryService
@@ -95,107 +129,111 @@ Host uygulama
         └── JSON API       /seldon/api
 ```
 
-- **`JobSource`** — tek bir mekanizmadan Job listesi üretir (`ScheduledJobSource`, `QuartzJobSource`, `BatchJobSource`).
-- **`JobCatalog`** — tüm kaynakları birleştirir, ada göre sıralar, arama ve durum/tür filtresi uygular.
-- **`JobRunner` / `JobController`** — “şimdi çalıştır” ve duraklat/sürdür. Her kaynak kendi runner ve controller’ını kaydeder.
-- **`ExecutionTracker`** — süreç içi çalışma geçmişi (zaman, sonuç, süre, UI’dan mı tetiklendi).
-- **`PauseRegistry`** — Spring scheduled ve Batch için süreç içi duraklatma bayrağı. Quartz’ta duraklatma scheduler’ın kendi trigger durumudur.
+- **`JobSource`**: produces the job list for one mechanism (`ScheduledJobSource`, `QuartzJobSource`, `BatchJobSource`).
+- **`JobCatalog`**: merges all sources, sorts by name, and applies search and status/kind filters.
+- **`JobRunner` / `JobController`**: "run now" and pause/resume. Each source registers its own runner and controller.
+- **`ExecutionTracker`**: in-process run history (time, outcome, duration, whether it was triggered from the UI).
+- **`PauseRegistry`**: in-process pause flag for Spring scheduled and Batch jobs. For Quartz, pausing uses the scheduler's own trigger state.
 
-Kimlikler kararlıdır ve URL’lerde kullanılır:
+IDs are stable and used in URLs:
 
-| Tür | Örnek id |
+| Kind | Example id |
 |---|---|
 | Spring scheduled | `scheduled:com.example.Jobs.cleanup` |
 | Quartz | `quartz:DEFAULT.inventory` |
 | Batch | `batch:purge` |
 
-## Job taraması nasıl çalışır
+## How discovery works
 
-Seldon classpath’i veya kaynak kodu parse etmez. Çalışan Spring bağlamındaki bean’lere bakar. Host Job tanımlarını nasıl yazdıysa, panel de onları oradan okur.
+Seldon does not parse the classpath or your source code. It looks at the beans in the running Spring context, so it reads jobs the same way you defined them.
 
 ### 1. Spring `@Scheduled`
 
-`ScheduledTaskHolder` bean’lerindeki `ScheduledTask` listesi okunur. Her görevden şu bilgiler çıkarılır:
+Seldon reads the `ScheduledTask` list from the `ScheduledTaskHolder` beans. For each task it extracts:
 
-- **Id / ad** — `ScheduledMethodRunnable` sarılarak hedef sınıf ve metot adı alınır (`SampleJobs.ping`).
-- **Zamanlama** — `CronTask` için cron ifadesi; `FixedRateTask` / `FixedDelayTask` için aralık; tek seferlik görevler için `once`.
-- **Sonraki çalışma** — Spring’in `nextExecution()` değeri.
-- **Sonuç** — Seldon’un sardığı `TaskScheduler` üzerinden `ExecutionTracker`; yoksa Spring’in kendi last-execution outcome’u.
+- **Id / name**: the target class and method, unwrapped from `ScheduledMethodRunnable` (`SampleJobs.ping`).
+- **Schedule**: the cron expression for a `CronTask`; the interval for `FixedRateTask` / `FixedDelayTask`; `once` for one-off tasks.
+- **Next run**: Spring's `nextExecution()` value.
+- **Outcome**: from `ExecutionTracker` through Seldon's wrapped `TaskScheduler`; otherwise Spring's own last-execution outcome.
 
-Host `TaskScheduler` bean’i bir `BeanPostProcessor` ile `SeldonTaskScheduler` içine alınır. Böylece her otomatik çalışmada:
+A `BeanPostProcessor` wraps the host `TaskScheduler` bean in a `SeldonTaskScheduler`. On every scheduled run:
 
-1. Job duraklatılmışsa metot hiç çağrılmaz.
-2. Çalışma `started` / `succeeded` / `failed` olarak kaydedilir.
+1. If the job is paused, the method is not called at all.
+2. The run is recorded as `started` / `succeeded` / `failed`.
 
-**Şimdi çalıştır**, aynı metodu reflection ile bir kez çağırır; cron’u değiştirmez. **Duraklat**, `PauseRegistry`’ye id ekler; sonraki zamanlanmış tetik atlanır. Sürdürülünce sonraki çalışma saati yeniden görünür.
+**Run now** calls the same method once through reflection and leaves the cron untouched. **Pause** adds the id to `PauseRegistry`, so the next scheduled trigger is skipped. After resuming, the next run time shows up again.
 
 ### 2. Quartz
 
-Yalnızca classpath’te `org.quartz.Scheduler` ve bağlamda bir `Scheduler` bean’i varken `SeldonQuartzAutoConfiguration` yüklenir.
+`SeldonQuartzAutoConfiguration` loads only when `org.quartz.Scheduler` is on the classpath and a `Scheduler` bean exists in the context.
 
-- `scheduler.getJobKeys(GroupMatcher.anyJobGroup())` ile tüm Job’lar alınır.
-- Trigger’lardan cron (`CronTrigger`) veya `every Nms` (`SimpleTrigger`) okunur.
-- Önceki / sonraki ateşleme Quartz trigger zamanlarından gelir.
-- Duraklatılmış mı, `TriggerState.PAUSED` ile anlaşılır.
+- All jobs are read with `scheduler.getJobKeys(GroupMatcher.anyJobGroup())`.
+- The schedule comes from the triggers: the cron (`CronTrigger`) or `every Nms` (`SimpleTrigger`).
+- Previous / next fire times come from the Quartz triggers.
+- Paused state comes from `TriggerState.PAUSED`.
 
-Çalışma kaydı için `SeldonQuartzJobListener` scheduler’a eklenir. **Şimdi çalıştır** `scheduler.triggerJob(...)` çağırır. **Duraklat / Sürdür** ilgili trigger’ları Quartz API ile duraklatır veya devam ettirir.
+A `SeldonQuartzJobListener` is added to the scheduler to record runs. **Run now** calls `scheduler.triggerJob(...)`. **Pause / Resume** pauses or resumes the job's triggers through the Quartz API.
 
 ### 3. Spring Batch
 
-Yalnızca `Job` sınıfı classpath’teyse ve en az bir Batch `Job` bean’i varsa yüklenir.
+Loads only when the `Job` class is on the classpath and at least one Batch `Job` bean exists.
 
-- Tüm `Job` bean’leri listelenir; zamanlama Batch’te yoktur (satırda boş kalır). Batch Job’ı bir `@Scheduled` veya Quartz ile tetikliyorsanız o tetik ayrı bir satır olarak da görünür.
-- Son çalışma ve geçmiş, varsa `JobRepository` üzerinden instance/execution kayıtlarından okunur.
-- UI’dan tetiklenen koşular `seldon.run` Job parametresi ile işaretlenir; özet tablosunda kaynak **UI** veya **Otomatik** olarak ayrılır.
+- All `Job` beans are listed. Batch has no schedule of its own, so that column stays empty. If you trigger a Batch job from `@Scheduled` or Quartz, that trigger also appears as a separate row.
+- Last run and history are read from instance/execution records in the `JobRepository`, when there is one.
+- Runs started from the UI are marked with the `seldon.run` job parameter; the overview table shows their source as **UI** or **Automatic**.
 
-**Şimdi çalıştır** `JobOperator` ile yeni bir execution başlatır. **Duraklat**, Batch scheduler’ını durdurmaz; Seldon’un kendi `PauseRegistry` bayrağıdır. Batch Job’ı ayrıca `@Scheduled` ile de çalışıyorsa o satırı ayrıca duraklatmanız gerekir.
+**Run now** starts a new execution with `JobOperator`. **Pause** does not stop a Batch scheduler; it is Seldon's own `PauseRegistry` flag. If the Batch job is also run by `@Scheduled`, pause that row separately.
 
-### Katalog birleştirmesi
+### Merging the catalog
 
-`JobCatalog`, bağlamdaki bütün `JobSource` bean’lerini `ObjectProvider` ile alır, listeleri birleştirir ve ada göre sıralar. Yeni bir kaynak eklemek için host veya kütüphane tarafında başka bir `JobSource` bean’i tanımlamak yeterlidir; panel kodunu değiştirmeniz gerekmez.
+`JobCatalog` collects every `JobSource` bean in the context through `ObjectProvider`, merges the lists and sorts them by name. To add a new source, define another `JobSource` bean in your application or library. The panel code does not change.
 
-![Başarısız grubu](docs/screenshots/groups.png)
+![Failed group](docs/screenshots/groups.png)
 
-## Arayüz
+## UI
 
-| Yol | Sayfa |
+| Path | Page |
 |---|---|
-| `/seldon` | Job listesi, canlı arama |
-| `/seldon/overview` | Özet: KPI, son çalışma ve tür dağılımı, kayıtlı çalışmalar |
-| `/seldon/groups?status=` / `?kind=` | Filtrelenmiş liste (özetten tıklanınca) |
-| `/seldon/jobs/{id}` | Detay ve çalışma geçmişi |
-| `/seldon/locale?lang=en\|tr` | Dil çerezini yazar, geldiği Seldon sayfasına döner |
+| `/seldon` | Job list with live search |
+| `/seldon/overview` | Overview: KPIs, last run and kind distribution, recorded runs |
+| `/seldon/groups?status=` / `?kind=` | Filtered list (linked from the overview) |
+| `/seldon/jobs/{id}` | Detail and run history |
+| `/seldon/locale?lang=en\|tr` | Writes the language cookie and returns to the Seldon page you came from |
 
-**Duraklat**, otomatik zamanlamayı durdurur. **Şimdi çalıştır**, zamanlamaya dokunmadan bir kez hemen tetikler. İkisi yan yana durduğu için etiketler ve renkler bilinçli olarak ayrılmıştır (mavi / terracotta).
+**Pause** stops the automatic schedule. **Run now** triggers the job once right away without touching the schedule. Because the two buttons sit side by side, their labels and colors are deliberately different (blue / terracotta).
 
-Hata metni listede gösterilmez; ayrıntı Job detayındadır. Duraklatılmış Job’larda sonraki çalışma saati boştur.
+Error text is not shown in the list; the details are on the job page. Paused jobs have no next run time.
 
-![Job detayı](docs/screenshots/detail.png)
+![Job detail](docs/screenshots/detail.png)
 
 ## JSON API
 
-`Accept: application/json` ile aynı `seldon.path` altında:
+With `Accept: application/json`, under the same `seldon.path`:
 
-| Metod | Yol | |
+| Method | Path | |
 |---|---|---|
-| `GET` | `/api/jobs` | Liste. `q`, `status`, `kind` sorgu parametreleri |
-| `GET` | `/api/stats` | Özet sayaçları |
-| `GET` | `/api/jobs/{id}` | Job + geçmiş |
-| `GET` | `/api/jobs/{id}/history` | Yalnız geçmiş |
-| `POST` | `/api/jobs/{id}/run` | Şimdi çalıştır |
-| `POST` | `/api/jobs/{id}/pause` | Zamanlamayı duraklat |
-| `POST` | `/api/jobs/{id}/resume` | Zamanlamayı sürdür |
+| `GET` | `/api/jobs` | List. Query parameters: `q`, `status`, `kind` |
+| `GET` | `/api/stats` | Summary counters |
+| `GET` | `/api/jobs/{id}` | Job + history |
+| `GET` | `/api/jobs/{id}/history` | History only |
+| `POST` | `/api/jobs/{id}/run` | Run now |
+| `POST` | `/api/jobs/{id}/pause` | Pause the schedule |
+| `POST` | `/api/jobs/{id}/resume` | Resume the schedule |
 
-Bilinmeyen id `404` döner.
+An unknown id returns `404`.
 
-## Geliştirme
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started. To support a new job mechanism (for example JobRunr or ShedLock), all you need is a new `JobSource` bean.
+
+## Development
 
 ```bash
-mvn test
+./mvnw verify -Dgpg.skip
 ```
 
-Test classpath’inde `SeldonTestApplication` örnek `@Scheduled`, Quartz ve Batch Job’ları ile paneli ayağa kaldırır. Kütüphane `spring-boot-maven-plugin` ile paketlenmez; üretilen artifact düz bir jar’dır.
+`SeldonTestApplication` on the test classpath starts the panel with sample `@Scheduled`, Quartz and Batch jobs. The library is not repackaged by `spring-boot-maven-plugin`; the artifact is a plain jar.
 
-## Lisans
+## License
 
 [Apache License 2.0](LICENSE)
