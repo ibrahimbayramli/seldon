@@ -28,15 +28,23 @@ Seldon is not a standalone server. You add it to your application as a dependenc
 
 | | |
 |---|---|
-| Java | 21+ |
-| Spring Boot | 4.x (developed against 4.1.1) |
+| Java | 17+ |
+| Spring Boot | 3.5.x or 4.x (see the table below) |
 | Host | Servlet web application (`spring-boot-starter-webmvc`) |
+
+Pick the Seldon version that matches your Spring Boot version:
+
+| Seldon | Spring Boot | Java | Branch |
+|---|---|---|---|
+| 0.2.x | 4.x | 17+ | `main` |
+| 0.1.x | 3.5.x | 17+ | `boot3` |
+| 0.0.1 | 4.x | 21+ | — |
 
 Quartz and Batch are optional. If they are on the classpath and in the Spring context, Seldon picks them up as well; otherwise only Spring scheduled jobs are shown.
 
 ## Getting started
 
-Add the dependency to your application.
+Add the dependency to your application. On Spring Boot 3, use `0.1.0` instead.
 
 Maven:
 
@@ -44,14 +52,14 @@ Maven:
 <dependency>
 	<groupId>io.github.ibrahimbayramli</groupId>
 	<artifactId>seldon</artifactId>
-	<version>0.0.1</version>
+	<version>0.2.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("io.github.ibrahimbayramli:seldon:0.0.1")
+implementation("io.github.ibrahimbayramli:seldon:0.2.0")
 ```
 
 You do not need `@ComponentScan` or an extra `@Configuration`. Seldon is registered through `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and starts by itself in a servlet web application.

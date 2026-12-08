@@ -10,13 +10,17 @@ permissions:
 
 jobs:
   build:
+    name: Java ${{ matrix.java }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ['17', '21']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
           cache: maven
       - name: Build and test
         run: ./mvnw -B verify -Dgpg.skip
