@@ -28,21 +28,29 @@ Seldon kendi başına çalışan bir uygulama değildir. Host projeye bağımlı
 
 | | |
 |---|---|
-| Java | 21+ |
-| Spring Boot | 4.x (geliştirme 4.1.1 ile) |
+| Java | 17+ |
+| Spring Boot | 3.5.x veya 4.x (aşağıdaki tabloya bakın) |
 | Host | Servlet web uygulaması (`spring-boot-starter-webmvc`) |
+
+Spring Boot sürümünüze uyan Seldon sürümünü seçin:
+
+| Seldon | Spring Boot | Java | Dal |
+|---|---|---|---|
+| 0.2.x | 4.x | 17+ | `main` |
+| 0.1.x | 3.5.x | 17+ | `boot3` |
+| 0.0.1 | 4.x | 21+ | — |
 
 Quartz ve Batch zorunlu değildir. Classpath’te ve Spring bağlamında varsa Seldon onları da tarar; yoksa sadece Spring scheduled Job’lar görünür.
 
 ## Entegrasyon
 
-Host `pom.xml` dosyasına ekleyin.
+Host `pom.xml` dosyasına ekleyin. Spring Boot 3 kullanıyorsanız `0.1.0` sürümünü kullanın.
 
 ```xml
 <dependency>
 	<groupId>io.github.ibrahimbayramli</groupId>
 	<artifactId>seldon</artifactId>
-	<version>0.0.1</version>
+	<version>0.2.0</version>
 </dependency>
 ```
 
