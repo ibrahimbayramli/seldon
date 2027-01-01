@@ -1,4 +1,5 @@
 :root {
+	color-scheme: light;
 	--paper: #f3efe6;
 	--ink: #1c1916;
 	--muted: #6b6459;
@@ -7,6 +8,28 @@
 	--pause: #2f5a8c;
 	--ok: #3d5c3a;
 	--running: #8a6914;
+	--surface: #fffdf8;
+	--live: #f4ead0;
+	--track: #e6e0d4;
+	--never: #b8b0a4;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--paper: #1a1714;
+		--ink: #ece5d8;
+		--muted: #a59c8d;
+		--rule: #403930;
+		--accent: #e58a63;
+		--pause: #7fb0e6;
+		--ok: #8fb888;
+		--running: #d9ae45;
+		--surface: #25211c;
+		--live: #33290f;
+		--track: #38322b;
+		--never: #7a7165;
+	}
 }
 
 * {
@@ -135,7 +158,7 @@ body {
 	max-width: 22rem;
 	padding: 0.35rem 0.5rem;
 	border: 1px solid var(--rule);
-	background: #fffdf8;
+	background: var(--surface);
 	color: var(--ink);
 	font: inherit;
 }
@@ -331,7 +354,7 @@ button.run {
 	padding: 0.22rem 0.58rem;
 	border: 1px solid var(--ink);
 	border-radius: 2px;
-	background: #fffdf8;
+	background: var(--surface);
 	color: var(--ink);
 	font: inherit;
 	font-size: 0.78rem;
@@ -401,7 +424,7 @@ button.run:focus-visible {
 	margin: 1rem 0 0;
 	padding: 0.65rem 0.8rem;
 	border: 1px solid var(--running);
-	background: #f4ead0;
+	background: var(--live);
 }
 
 .live-banner[hidden],
@@ -456,7 +479,7 @@ button.run:focus-visible {
 }
 
 tr.is-running {
-	background: #f4ead0;
+	background: var(--live);
 }
 
 tr.is-running td.job-name,
@@ -485,7 +508,7 @@ body.is-running .meta {
 	height: 0.85rem;
 	margin: 0.55rem 0 1rem;
 	overflow: hidden;
-	background: #e6e0d4;
+	background: var(--track);
 }
 
 .ratio > span {
@@ -495,7 +518,7 @@ body.is-running .meta {
 .ratio .ok { background: var(--ok); }
 .ratio .fail { background: var(--accent); }
 .ratio .run { background: var(--running); }
-.ratio .never { background: #b8b0a4; }
+.ratio .never { background: var(--never); }
 
 .kpis {
 	display: flex;
@@ -561,7 +584,7 @@ body.is-running .meta {
 .filters select {
 	padding: 0.35rem 0.5rem;
 	border: 1px solid var(--rule);
-	background: #fffdf8;
+	background: var(--surface);
 	color: var(--ink);
 	font: inherit;
 	font-size: 0.88rem;
@@ -586,7 +609,7 @@ body.is-running .meta {
 	padding: 0.28rem 0.7rem;
 	border: 1px solid var(--ink);
 	border-radius: 2px;
-	background: #fffdf8;
+	background: var(--surface);
 	color: var(--ink);
 	font-size: 0.82rem;
 	font-weight: 600;
@@ -640,13 +663,13 @@ body.is-running .meta {
 }
 
 .donut-track {
-	stroke: #e6e0d4;
+	stroke: var(--track);
 }
 
 .donut-seg.ok { stroke: var(--ok); }
 .donut-seg.fail { stroke: var(--accent); }
 .donut-seg.run { stroke: var(--running); }
-.donut-seg.never { stroke: #b8b0a4; }
+.donut-seg.never { stroke: var(--never); }
 
 .legend {
 	margin: 0;
@@ -676,14 +699,14 @@ body.is-running .meta {
 .swatch.ok { background: var(--ok); }
 .swatch.fail { background: var(--accent); }
 .swatch.run { background: var(--running); }
-.swatch.never { background: #b8b0a4; }
+.swatch.never { background: var(--never); }
 
 .meter,
 .stack {
 	display: flex;
 	height: 0.45rem;
 	overflow: hidden;
-	background: #e6e0d4;
+	background: var(--track);
 }
 
 .meter { width: 9rem; height: 0.6rem; }
@@ -691,7 +714,7 @@ body.is-running .meta {
 .meter .ok, .stack .ok { background: var(--ok); }
 .meter .fail, .stack .fail { background: var(--accent); }
 .meter .run { background: var(--running); }
-.meter .never { background: #b8b0a4; }
+.meter .never { background: var(--never); }
 
 .stack {
 	margin-top: 0.35rem;
