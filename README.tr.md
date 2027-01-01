@@ -22,6 +22,7 @@ Seldon kendi başına çalışan bir uygulama değildir. Host projeye bağımlı
 - Zamanlamayı **Duraklat / Sürdür** ve zamanlamayı değiştirmeden **Şimdi çalıştır**
 - Özet sayfası, duruma veya türe göre grup listesi, Job detayı
 - İngilizce ve Türkçe arayüz (`EN | TR`)
+- İşletim sistemi ayarına uyan açık ve koyu tema
 - Aynı işlemler için JSON API
 
 ![Özet](docs/screenshots/overview.png)

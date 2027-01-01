@@ -22,6 +22,7 @@ Seldon is not a standalone server. You add it to your application as a dependenc
 - **Pause / Resume** a schedule, and **Run now** without touching the schedule
 - Overview page, lists grouped by status or kind, job detail page
 - English and Turkish UI (`EN | TR`)
+- Light and dark theme, following the operating system setting
 - JSON API for the same operations
 
 ![Overview](docs/screenshots/overview.png)
