@@ -85,7 +85,8 @@ class SeldonControllerTests {
 	void servesStylesheet() throws Exception {
 		this.mockMvc.perform(get("/seldon/assets/seldon.css"))
 				.andExpect(status().isOk())
-				.andExpect(content().string(org.hamcrest.Matchers.containsString("--paper")));
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("--paper")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("@media (prefers-color-scheme: dark)")));
 	}
 
 	@Test
